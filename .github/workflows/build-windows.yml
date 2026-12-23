@@ -7,27 +7,49 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+# Cancel older runs when you push again
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-windows:
     runs-on: windows-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Configure CMake (MSVC x64)
-        run: |
-          cmake -B build -A x64
+      - name: Set up MSVC x64 environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Set up sccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          variant: sccache
+          key: windows-x64-release
+
+      - name: Configure CMake
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=cl
+          -DCMAKE_CXX_COMPILER=cl
+          -DCMAKE_C_COMPILER_LAUNCHER=sccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
+          -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=${{ github.workspace }}/build/bin
+          -DBUILD_EXAMPLES=OFF
 
       - name: Build Release
-        run: |
-          cmake --build build --config Release --parallel
+        run: cmake --build build --parallel
 
       - name: Package Windows x64 Artifact
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item -Path "build\Release\*" -Destination "dist\" -Recurse -Force
+          Copy-Item -Path "build\bin\*" -Destination "dist\" -Recurse -Force
           foreach ($dir in @("levels", "sprites", "img", "sfx")) {
             if (Test-Path $dir) {
               Copy-Item -Path $dir -Destination "dist\$dir" -Recurse -Force
@@ -38,7 +60,7 @@ jobs:
           }
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: super-mario-raylib-win64
           path: dist/
