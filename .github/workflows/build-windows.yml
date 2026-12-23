@@ -1,0 +1,45 @@
+name: Build Windows x64
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (MSVC x64)
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Release
+        run: |
+          cmake --build build --config Release --parallel
+
+      - name: Package Windows x64 Artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item -Path "build\Release\*" -Destination "dist\" -Recurse -Force
+          foreach ($dir in @("levels", "sprites", "img", "sfx")) {
+            if (Test-Path $dir) {
+              Copy-Item -Path $dir -Destination "dist\$dir" -Recurse -Force
+            }
+          }
+          if (Test-Path "settings.json") {
+            Copy-Item -Path "settings.json" -Destination "dist\settings.json" -Force
+          }
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: super-mario-raylib-win64
+          path: dist/
+          retention-days: 30

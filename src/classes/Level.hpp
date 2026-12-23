@@ -1,0 +1,42 @@
+#pragma once
+
+#include <memory>
+#include <string>
+#include <vector>
+#include "classes/Sprites.hpp"
+#include "classes/Tile.hpp"
+#include "entities/EntityBase.hpp"
+
+class Dashboard;
+class SoundManager;
+class Camera2DGame;
+
+class Level {
+public:
+    Sprites sprites;
+    Dashboard* dashboard = nullptr;
+    SoundManager* sound = nullptr;
+    std::vector<std::vector<Tile>> level;
+    int levelLength = 0;
+    std::vector<std::shared_ptr<EntityBase>> entityList;
+
+    Level(SoundManager* sound_, Dashboard* dashboard_);
+
+    void loadLevel(const std::string& levelName);
+    void drawLevel(Camera2DGame& camera);
+    void updateEntities(Camera2DGame& camera);
+
+    void addCloudSprite(int x, int y);
+    void addPipeSprite(int x, int y, int length = 2);
+    void addBushSprite(int x, int y);
+    void addCoinBox(int x, int y);
+    void addRandomBox(int x, int y, const std::string& item);
+    void addCoin(float x, float y);
+    void addCoinBrick(int x, int y);
+    void addGoomba(float x, float y);
+    void addKoopa(float x, float y);
+    void addRedMushroom(float x, float y);
+
+private:
+    void loadLayers(int skyXStart, int skyXEnd, int skyYStart, int skyYEnd, int groundYStart, int groundYEnd);
+};
