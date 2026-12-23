@@ -78,22 +78,25 @@ void Menu::drawDot() const {
 void Menu::loadSettings(const std::string& url) {
     std::ifstream f(url);
     if (!f.is_open()) {
-        music = false;
-        sfx = false;
-        if (sound) sound->allowSFX = false;
+        music = true;
+        sfx = true;
+        if (sound) {
+            sound->allowSFX = true;
+            sound->playMusic();
+        }
         saveSettings(url);
         return;
     }
     try {
         json data;
         f >> data;
-        if (data.value("sound", false)) {
+        if (data.value("sound", true)) {
             music = true;
             if (sound) sound->playMusic();
         } else {
             music = false;
         }
-        if (data.value("sfx", false)) {
+        if (data.value("sfx", true)) {
             sfx = true;
             if (sound) sound->allowSFX = true;
         } else {
@@ -101,9 +104,12 @@ void Menu::loadSettings(const std::string& url) {
             if (sound) sound->allowSFX = false;
         }
     } catch (...) {
-        music = false;
-        sfx = false;
-        if (sound) sound->allowSFX = false;
+        music = true;
+        sfx = true;
+        if (sound) {
+            sound->allowSFX = true;
+            sound->playMusic();
+        }
         saveSettings(url);
     }
 }

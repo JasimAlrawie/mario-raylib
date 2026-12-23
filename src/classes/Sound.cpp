@@ -1,10 +1,20 @@
 #include "classes/Sound.hpp"
 #include <iostream>
 
+static std::string resolveAudioPath(const std::string& path) {
+    if (FileExists(path.c_str())) return path;
+    if (path.rfind("./", 0) == 0) {
+        std::string stripped = path.substr(2);
+        if (FileExists(stripped.c_str())) return stripped;
+    }
+    return path;
+}
+
 Sound SoundManager::tryLoadSound(const std::string& path) {
-    if (FileExists(path.c_str())) {
-        Sound s = LoadSound(path.c_str());
-        SetSoundVolume(s, 0.2f);
+    std::string resolved = resolveAudioPath(path);
+    if (FileExists(resolved.c_str())) {
+        Sound s = LoadSound(resolved.c_str());
+        SetSoundVolume(s, 0.5f);
         return s;
     }
     std::cerr << "[Warning] Missing SFX file: " << path << std::endl;
@@ -12,19 +22,21 @@ Sound SoundManager::tryLoadSound(const std::string& path) {
 }
 
 SoundManager::SoundManager() {
-    if (FileExists("./sfx/main_theme.ogg")) {
-        soundtrack = LoadMusicStream("./sfx/main_theme.ogg");
+    std::string themePath = resolveAudioPath("./sfx/main_theme.ogg");
+    if (FileExists(themePath.c_str())) {
+        soundtrack = LoadMusicStream(themePath.c_str());
         soundtrack.looping = true;
-        SetMusicVolume(soundtrack, 0.2f);
+        SetMusicVolume(soundtrack, 0.35f);
         musicLoaded = true;
     } else {
         std::cerr << "[Warning] Missing music file: ./sfx/main_theme.ogg" << std::endl;
     }
 
-    if (FileExists("./sfx/death.wav")) {
-        death = LoadMusicStream("./sfx/death.wav");
+    std::string deathPath = resolveAudioPath("./sfx/death.wav");
+    if (FileExists(deathPath.c_str())) {
+        death = LoadMusicStream(deathPath.c_str());
         death.looping = false;
-        SetMusicVolume(death, 0.2f);
+        SetMusicVolume(death, 0.5f);
         deathLoaded = true;
     } else {
         std::cerr << "[Warning] Missing death sound file: ./sfx/death.wav" << std::endl;

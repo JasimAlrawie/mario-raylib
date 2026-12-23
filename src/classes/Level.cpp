@@ -72,6 +72,20 @@ void Level::loadLevel(const std::string& levelName) {
                 }
             }
         }
+        if (objects.contains("bricks")) {
+            for (const auto& b : objects["bricks"]) {
+                int x = b[0].get<int>();
+                int y = b[1].get<int>();
+                if (y >= 0 && y < static_cast<int>(level.size()) &&
+                    x >= 0 && x < static_cast<int>(level[y].size())) {
+                    level[y][x] = Tile(
+                        sprites.get("bricks"),
+                        true,
+                        {static_cast<float>(x * 32), static_cast<float>(y * 32), 32.0f, 32.0f}
+                    );
+                }
+            }
+        }
         if (objects.contains("ground")) {
             for (const auto& g : objects["ground"]) {
                 int x = g[0].get<int>();
