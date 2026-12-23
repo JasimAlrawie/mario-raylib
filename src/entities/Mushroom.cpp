@@ -26,8 +26,8 @@ RedMushroom::RedMushroom(Sprites* sprites_, float x, float y, Level* level_, Sou
 void RedMushroom::update(Camera2DGame& cam) {
     if (alive == AliveState::Alive) {
         applyGravity();
-        drawRedMushroom(cam);
         leftrightTrait.update();
+        drawRedMushroom(cam);
     } else if (alive == AliveState::Dead) {
         onDead(cam);
     }

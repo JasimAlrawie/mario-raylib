@@ -281,14 +281,14 @@ void Level::addBushSprite(int x, int y) {
 
 void Level::addCoinBox(int x, int y) {
     if (y >= 0 && y < static_cast<int>(level.size()) && x >= 0 && x < static_cast<int>(level[y].size())) {
-        level[y][x] = Tile(nullptr, true, {static_cast<float>(x * 32), static_cast<float>(y * 32 - 1), 32.0f, 32.0f});
+        level[y][x] = Tile(nullptr, true, {static_cast<float>(x * 32), static_cast<float>(y * 32), 32.0f, 32.0f});
     }
     entityList.push_back(std::make_shared<CoinBox>(&sprites, static_cast<float>(x), static_cast<float>(y), sound, dashboard));
 }
 
 void Level::addRandomBox(int x, int y, const std::string& item) {
     if (y >= 0 && y < static_cast<int>(level.size()) && x >= 0 && x < static_cast<int>(level[y].size())) {
-        level[y][x] = Tile(nullptr, true, {static_cast<float>(x * 32), static_cast<float>(y * 32 - 1), 32.0f, 32.0f});
+        level[y][x] = Tile(nullptr, true, {static_cast<float>(x * 32), static_cast<float>(y * 32), 32.0f, 32.0f});
     }
     entityList.push_back(std::make_shared<RandomBox>(&sprites, static_cast<float>(x), static_cast<float>(y), item, sound, dashboard, this));
 }
@@ -299,7 +299,7 @@ void Level::addCoin(float x, float y) {
 
 void Level::addCoinBrick(int x, int y) {
     if (y >= 0 && y < static_cast<int>(level.size()) && x >= 0 && x < static_cast<int>(level[y].size())) {
-        level[y][x] = Tile(nullptr, true, {static_cast<float>(x * 32), static_cast<float>(y * 32 - 1), 32.0f, 32.0f});
+        level[y][x] = Tile(nullptr, true, {static_cast<float>(x * 32), static_cast<float>(y * 32), 32.0f, 32.0f});
     }
     entityList.push_back(std::make_shared<CoinBrick>(&sprites, static_cast<float>(x), static_cast<float>(y), sound, dashboard));
 }

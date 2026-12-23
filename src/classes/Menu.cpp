@@ -189,18 +189,21 @@ void Menu::chooseLevel() {
     drawLevelChooser();
 }
 
-void Menu::drawBorder(int x, int y, int width, int /*height*/, Color color, int thickness) const {
+void Menu::drawBorder(int x, int y, int width, int height, Color color, int thickness) const {
     DrawRectangle(x, y, width, thickness, color);
-    DrawRectangle(x, y + width, width, thickness, color);
-    DrawRectangle(x, y, thickness, width, color);
-    DrawRectangle(x + width, y, thickness, width + thickness, color);
+    DrawRectangle(x, y + height, width, thickness, color);
+    DrawRectangle(x, y, thickness, height, color);
+    DrawRectangle(x + width, y, thickness, height + thickness, color);
 }
 
 void Menu::drawLevelChooser() {
     int j = 0;
     int offset = 75;
     int textOffset = 90;
-    auto names = loadLevelNames();
+    if (levelNames.empty()) {
+        levelNames = loadLevelNames();
+    }
+    const auto& names = levelNames;
     for (int i = 0; i < static_cast<int>(names.size()); ++i) {
         Color color = (currSelectedLevel == i + 1) ? WHITE : Color{150, 150, 150, 255};
         if (i < 3) {

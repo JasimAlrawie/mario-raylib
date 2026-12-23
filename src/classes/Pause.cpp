@@ -51,15 +51,17 @@ void Pause::drawDot() const {
 
 void Pause::checkInput() {
     if (!entity) return;
-    if (IsKeyPressed(KEY_ENTER)) {
+    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F5)) {
+        entity->pause = false;
+    } else if (IsKeyPressed(KEY_ENTER)) {
         if (state == 0) {
             entity->pause = false;
         } else if (state == 1) {
             entity->restart = true;
         }
-    } else if (IsKeyPressed(KEY_UP)) {
+    } else if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_K)) {
         if (state > 0) state -= 1;
-    } else if (IsKeyPressed(KEY_DOWN)) {
+    } else if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_J)) {
         if (state < 1) state += 1;
     }
 }

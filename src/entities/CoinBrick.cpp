@@ -24,19 +24,10 @@ void CoinBrick::update(Camera2DGame& cam) {
         }
         item.spawnCoin(cam, sound, dashboard);
     }
-    if (sprites) {
-        auto skySp = sprites->get("sky");
-        if (skySp && skySp->image.id != 0) {
-            DrawTexture(skySp->image,
-                        static_cast<int>(rect.x + cam.x),
-                        static_cast<int>(rect.y + 2.0f),
-                        WHITE);
-        }
-    }
     if (image.id != 0) {
         DrawTexture(image,
                     static_cast<int>(rect.x + cam.x),
-                    static_cast<int>(rect.y - 1.0f),
+                    static_cast<int>(rect.y),
                     WHITE);
     }
 }

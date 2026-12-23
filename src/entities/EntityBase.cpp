@@ -7,6 +7,9 @@ EntityBase::EntityBase(float x, float y, float gravity_)
 void EntityBase::applyGravity() {
     if (obeyGravity) {
         vel.y += gravity;
+        if (vel.y > 15.0f) {
+            vel.y = 15.0f; // Prevent tunneling through 32px tiles
+        }
     }
 }
 

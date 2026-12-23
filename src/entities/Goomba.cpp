@@ -28,9 +28,9 @@ Goomba::Goomba(Sprites* sprites_, float x, float y, Level* level_, SoundManager*
 void Goomba::update(Camera2DGame& cam) {
     if (alive == AliveState::Alive) {
         applyGravity();
-        drawGoomba(cam);
         leftrightTrait.update();
         checkEntityCollision();
+        drawGoomba(cam);
     } else if (alive == AliveState::Dead) {
         onDead(cam);
     }
@@ -85,7 +85,7 @@ void Goomba::movePointsTextUpAndDraw(Camera2DGame& cam) {
 void Goomba::checkEntityCollision() {
     if (!levelObj) return;
     for (auto& ent : levelObj->entityList) {
-        if (!ent || ent.get() == this) continue;
+        if (!ent || ent.get() == this || ent->alive != AliveState::Alive) continue;
         CollisionState state = entityCollider.check(ent.get());
         if (state.isColliding && ent->type == "Mob") {
             onCollisionWithMob(ent.get(), state);
@@ -94,7 +94,7 @@ void Goomba::checkEntityCollision() {
 }
 
 void Goomba::onCollisionWithMob(EntityBase* mob, const CollisionState& state) {
-    if (state.isColliding && mob->bouncing) {
+    if (state.isColliding && mob->alive == AliveState::Alive && mob->bouncing) {
         alive = AliveState::Dead;
         if (sound) sound->playSFX(sound->brick_bump);
     }

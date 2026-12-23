@@ -16,12 +16,11 @@ void Dashboard::update() {
     drawText("TIME", 520.0f, 20.0f, 15);
     if (state != "menu") {
         drawText(timeString(), 535.0f, 37.0f, 15);
-    }
-
-    ticks += 1;
-    if (ticks == 60) {
-        ticks = 0;
-        time += 1;
+        ticks += 1;
+        if (ticks == 60) {
+            ticks = 0;
+            time += 1;
+        }
     }
 }
 

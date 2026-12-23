@@ -36,19 +36,10 @@ void CoinBox::update(Camera2DGame& cam) {
         }
     }
 
-    if (sprites) {
-        auto skySp = sprites->get("sky");
-        if (skySp && skySp->image.id != 0) {
-            DrawTexture(skySp->image,
-                        static_cast<int>(rect.x + cam.x),
-                        static_cast<int>(rect.y + 2.0f),
-                        WHITE);
-        }
-    }
     if (animation.image.id != 0) {
         DrawTexture(animation.image,
                     static_cast<int>(rect.x + cam.x),
-                    static_cast<int>(rect.y - 1.0f),
+                    static_cast<int>(rect.y),
                     WHITE);
     }
 }

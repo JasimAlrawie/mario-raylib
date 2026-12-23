@@ -28,14 +28,19 @@ Koopa::Koopa(Sprites* sprites_, float x, float y, Level* level_, SoundManager* s
 }
 
 void Koopa::update(Camera2DGame& cam) {
-    if (alive == AliveState::Alive && active) {
+    if (alive == AliveState::Dead) {
+        alive = AliveState::Removed;
+        return;
+    }
+    if (alive == AliveState::Alive && active && !bouncing) {
         updateAlive(cam);
         checkEntityCollision();
     } else if (alive == AliveState::Alive && !active && !bouncing) {
         sleepingInShell(cam);
         checkEntityCollision();
-    } else if (bouncing) {
+    } else if (alive == AliveState::Alive && bouncing) {
         shellBouncing(cam);
+        checkEntityCollision();
     }
 }
 
@@ -57,12 +62,12 @@ void Koopa::drawKoopa(Camera2DGame& cam) {
 void Koopa::shellBouncing(Camera2DGame& cam) {
     leftrightTrait.speed = 4.0f;
     applyGravity();
+    leftrightTrait.update();
     if (sprites) {
         auto hiding = sprites->get("koopa-hiding");
         if (hiding) animation.image = hiding->image;
     }
     drawKoopa(cam);
-    leftrightTrait.update();
 }
 
 void Koopa::sleepingInShell(Camera2DGame& cam) {
@@ -80,22 +85,30 @@ void Koopa::sleepingInShell(Camera2DGame& cam) {
         alive = AliveState::Alive;
         active = true;
         bouncing = false;
+        leftrightTrait.speed = 1.0f;
         timer = 0.0f;
+        if (sprites) {
+            auto k1 = sprites->get("koopa-1");
+            auto k2 = sprites->get("koopa-2");
+            if (k1 && k2) {
+                animation = Animation({k1->image, k2->image});
+            }
+        }
     }
     timer += 0.1f;
 }
 
 void Koopa::updateAlive(Camera2DGame& cam) {
     applyGravity();
-    drawKoopa(cam);
-    animation.update();
     leftrightTrait.update();
+    animation.update();
+    drawKoopa(cam);
 }
 
 void Koopa::checkEntityCollision() {
     if (!levelObj) return;
     for (auto& ent : levelObj->entityList) {
-        if (!ent || ent.get() == this) continue;
+        if (!ent || ent.get() == this || ent->alive != AliveState::Alive) continue;
         CollisionState state = entityCollider.check(ent.get());
         if (state.isColliding && ent->type == "Mob") {
             onCollisionWithMob(ent.get(), state);
@@ -104,7 +117,7 @@ void Koopa::checkEntityCollision() {
 }
 
 void Koopa::onCollisionWithMob(EntityBase* mob, const CollisionState& state) {
-    if (state.isColliding && mob->bouncing) {
+    if (state.isColliding && mob->alive == AliveState::Alive && mob->bouncing) {
         alive = AliveState::Dead;
         if (sound) sound->playSFX(sound->brick_bump);
     }
