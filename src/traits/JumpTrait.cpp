@@ -1,10 +1,14 @@
 #include "traits/JumpTrait.hpp"
 #include "entities/Mario.hpp"
 #include "classes/Sound.hpp"
+#include <algorithm>
 
 JumpTrait::JumpTrait(Mario* entity_) : entity(entity_) {
     if (entity) {
-        deaccelerationHeight = jumpHeight - ((verticalSpeed * verticalSpeed) / (2.0f * entity->gravity));
+        deaccelerationHeight = std::max(
+            10.0f,
+            jumpHeight - ((verticalSpeed * verticalSpeed) / (2.0f * entity->gravity))
+        );
     }
 }
 
@@ -25,7 +29,7 @@ void JumpTrait::jump(bool jumping) {
     }
 
     if (entity->inJump) {
-        if ((initialHeight - entity->rect.y) >= deaccelerationHeight || entity->vel.y == 0.0f) {
+        if ((initialHeight - entity->rect.y) >= deaccelerationHeight || entity->vel.y >= 0.0f) {
             entity->inJump = false;
             entity->obeyGravity = true;
         }

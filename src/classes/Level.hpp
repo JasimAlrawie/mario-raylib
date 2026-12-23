@@ -18,6 +18,22 @@ struct BrickDebris {
     float vy = 0.0f;
 };
 
+struct AKBullet {
+    float x = 0.0f;
+    float y = 0.0f;
+    float vx = 0.0f;
+    int life = 70;
+    bool alive = true;
+};
+
+struct ShellCasing {
+    float x = 0.0f;
+    float y = 0.0f;
+    float vx = 0.0f;
+    float vy = 0.0f;
+    int life = 45;
+};
+
 class Level {
 public:
     Sprites sprites;
@@ -27,6 +43,8 @@ public:
     int levelLength = 0;
     std::vector<std::shared_ptr<EntityBase>> entityList;
     std::vector<BrickDebris> brickDebris;
+    std::vector<AKBullet> bullets;
+    std::vector<ShellCasing> casings;
 
     Level(SoundManager* sound_, Dashboard* dashboard_);
 
@@ -34,6 +52,8 @@ public:
     void drawLevel(Camera2DGame& camera);
     void updateEntities(Camera2DGame& camera);
     void updateDebris(Camera2DGame& camera);
+    void updateBullets(Camera2DGame& camera);
+    void spawnBullet(float x, float y, int direction);
     bool breakBrick(int row, int col);
 
     void addCloudSprite(int x, int y);

@@ -43,6 +43,14 @@ public:
     bool pause = false;
     std::unique_ptr<Pause> pauseObj;
 
+    // AK-47 mod
+    bool hasAK47 = true;
+    int akAmmo = 30;
+    int akMaxAmmo = 30;
+    int akFireCooldown = 0;
+    int akReloadTimer = 0;
+    int akMuzzleFlash = 0;
+
     Mario(float x, float y, Level* level_, Dashboard* dashboard_, SoundManager* sound_,
           RenderTexture2D* screenTarget_, float gravity_ = 0.8f);
     ~Mario() override;
@@ -61,6 +69,11 @@ public:
     Vec2D getPos() const;
     void setPos(float x, float y);
     void powerup(int powerupID);
+    void fireAK47();
+    void reloadAK47();
+    void toggleAK47();
+    void updateAK47();
+    void drawAK47() const;
 
 private:
     void onCollisionWithItem(const std::shared_ptr<EntityBase>& item);

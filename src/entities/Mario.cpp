@@ -63,7 +63,9 @@ void Mario::update() {
     checkEntityCollision();
 
     // Draw AFTER movement, collision resolution, and camera update (zero 1-frame jitter!)
+    updateAK47();
     goTrait.drawEntity();
+    if (hasAK47) drawAK47();
 }
 
 void Mario::updateTraits() {
@@ -275,5 +277,112 @@ void Mario::powerup(int powerupID) {
         goTrait.updateAnimation(bigAnimation);
         rect = {rect.x, rect.y - 32.0f, 32.0f, 64.0f};
         invincibilityFrames = 20;
+    }
+}
+
+void Mario::toggleAK47() {
+    hasAK47 = !hasAK47;
+}
+
+void Mario::reloadAK47() {
+    if (!hasAK47 || akReloadTimer > 0 || akAmmo == akMaxAmmo) return;
+    akReloadTimer = 50; // ~0.83s reload
+    if (sound) sound->playSFX(sound->pipe);
+}
+
+void Mario::fireAK47() {
+    if (!hasAK47 || !levelObj) return;
+    if (akReloadTimer > 0 || akFireCooldown > 0) return;
+    if (akAmmo <= 0) {
+        reloadAK47();
+        return;
+    }
+
+    int dir = (goTrait.heading >= 0) ? 1 : -1;
+    float baseX = rect.x + (dir == 1 ? rect.width + 6.0f : -6.0f);
+    float baseY = rect.y + (powerUpState >= 1 ? 30.0f : 16.0f);
+
+    levelObj->spawnBullet(baseX, baseY, dir);
+    akAmmo -= 1;
+    akFireCooldown = 6; // ~10 rounds/sec classic AK-47 rhythm
+    akMuzzleFlash = 3;
+    // Slight recoil kick!
+    vel.x -= static_cast<float>(dir) * 0.35f;
+
+    if (sound) sound->playSFX(sound->brick_bump);
+    if (akAmmo == 0) {
+        reloadAK47();
+    }
+}
+
+void Mario::updateAK47() {
+    if (akFireCooldown > 0) akFireCooldown -= 1;
+    if (akMuzzleFlash > 0) akMuzzleFlash -= 1;
+    if (akReloadTimer > 0) {
+        akReloadTimer -= 1;
+        if (akReloadTimer == 0) {
+            akAmmo = akMaxAmmo;
+        }
+    }
+    if (dashboard) {
+        dashboard->showAK = hasAK47;
+        dashboard->akAmmo = akAmmo;
+        dashboard->akReloading = (akReloadTimer > 0);
+    }
+}
+
+void Mario::drawAK47() const {
+    if ((invincibilityFrames / 2) % 2 != 0) return;
+
+    Vec2D pos = getPos();
+    int dir = (goTrait.heading >= 0) ? 1 : -1;
+    int gx = static_cast<int>(pos.x) + (dir == 1 ? 10 : -16);
+    int gy = static_cast<int>(pos.y) + (powerUpState >= 1 ? 26 : 13);
+
+    Color wood = {152, 92, 40, 255};
+    Color steel = {44, 48, 52, 255};
+    Color dark = {24, 24, 28, 255};
+
+    if (dir == 1) {
+        // Wooden stock
+        DrawRectangle(gx - 8, gy + 2, 9, 5, wood);
+        DrawRectangle(gx - 10, gy + 4, 3, 5, wood);
+        // Steel receiver
+        DrawRectangle(gx, gy, 15, 6, steel);
+        // Pistol grip
+        DrawRectangle(gx + 1, gy + 6, 4, 6, dark);
+        // Curved banana magazine
+        DrawRectangle(gx + 9, gy + 5, 4, 7, dark);
+        DrawRectangle(gx + 11, gy + 10, 4, 4, dark);
+        // Wooden handguard
+        DrawRectangle(gx + 15, gy + 1, 8, 5, wood);
+        // Barrel & front sight
+        DrawRectangle(gx + 23, gy + 1, 10, 3, steel);
+        DrawRectangle(gx + 31, gy - 2, 2, 3, dark);
+        if (akMuzzleFlash > 0) {
+            DrawRectangle(gx + 33, gy - 3, 9, 9, {255, 220, 40, 255});
+            DrawRectangle(gx + 35, gy - 1, 7, 5, WHITE);
+        }
+    } else {
+        int rx = gx + 36;
+        // Wooden stock
+        DrawRectangle(rx - 1, gy + 2, 9, 5, wood);
+        DrawRectangle(rx + 7, gy + 4, 3, 5, wood);
+        // Steel receiver
+        DrawRectangle(rx - 15, gy, 15, 6, steel);
+        // Pistol grip
+        DrawRectangle(rx - 5, gy + 6, 4, 6, dark);
+        // Curved banana magazine
+        DrawRectangle(rx - 13, gy + 5, 4, 7, dark);
+        DrawRectangle(rx - 15, gy + 10, 4, 4, dark);
+        // Wooden handguard
+        DrawRectangle(rx - 23, gy + 1, 8, 5, wood);
+        // Barrel & front sight
+        DrawRectangle(rx - 33, gy + 1, 10, 3, steel);
+        DrawRectangle(rx - 33, gy - 2, 2, 3, dark);
+        if (akMuzzleFlash > 0) {
+            DrawRectangle(rx - 42, gy - 3, 9, 9, {255, 220, 40, 255});
+            DrawRectangle(rx - 42, gy - 1, 7, 5, WHITE);
+        }
     }
 }

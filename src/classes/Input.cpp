@@ -29,6 +29,16 @@ void Input::checkForKeyboardInput() {
     entity->jumpTrait.jump(isJumping);
 
     entity->goTrait.boost = IsKeyDown(KEY_LEFT_SHIFT);
+
+    if (IsKeyPressed(KEY_G)) {
+        entity->toggleAK47();
+    }
+    if (IsKeyPressed(KEY_R)) {
+        entity->reloadAK47();
+    }
+    if (IsKeyDown(KEY_F) || IsKeyDown(KEY_X)) {
+        entity->fireAK47();
+    }
 }
 
 void Input::checkForMouseInput() {

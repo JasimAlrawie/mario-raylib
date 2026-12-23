@@ -16,6 +16,10 @@ void Dashboard::update() {
     drawText("TIME", 520.0f, 20.0f, 15);
     if (state != "menu") {
         drawText(timeString(), 535.0f, 37.0f, 15);
+        if (showAK) {
+            std::string akText = akReloading ? "AK:RLD" : ("AK:" + std::to_string(akAmmo));
+            drawText(akText, 225.0f, 20.0f, 15);
+        }
         ticks += 1;
         if (ticks == 60) {
             ticks = 0;

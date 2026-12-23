@@ -11,6 +11,7 @@
 #include "entities/RandomBox.hpp"
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <iostream>
 
@@ -22,6 +23,8 @@ Level::Level(SoundManager* sound_, Dashboard* dashboard_)
 void Level::loadLevel(const std::string& levelName) {
     entityList.clear();
     brickDebris.clear();
+    bullets.clear();
+    casings.clear();
     level.clear();
 
     std::string path = "./levels/" + levelName + ".json";
@@ -239,6 +242,7 @@ void Level::drawLevel(Camera2DGame& camera) {
         }
     }
     updateEntities(camera);
+    updateBullets(camera);
     updateDebris(camera);
 }
 
@@ -314,4 +318,86 @@ void Level::addKoopa(float x, float y) {
 
 void Level::addRedMushroom(float x, float y) {
     entityList.push_back(std::make_shared<RedMushroom>(&sprites, x, y, this, sound));
+}
+
+void Level::spawnBullet(float x, float y, int direction) {
+    float dir = (direction >= 0) ? 1.0f : -1.0f;
+    bullets.push_back({x, y, dir * 11.0f, 70, true});
+    // Eject spinning brass shell casing backward and upward
+    casings.push_back({x - dir * 12.0f, y - 2.0f, -dir * 2.2f, -4.2f, 45});
+}
+
+void Level::updateBullets(Camera2DGame& camera) {
+    int rows = static_cast<int>(level.size());
+    int cols = rows > 0 ? static_cast<int>(level[0].size()) : 0;
+
+    for (auto& b : bullets) {
+        if (!b.alive) continue;
+        b.x += b.vx;
+        b.life -= 1;
+        if (b.life <= 0) {
+            b.alive = false;
+            continue;
+        }
+
+        // Tile collision (shatters brick tiles!)
+        int col = static_cast<int>(std::floor(b.x / 32.0f));
+        int row = static_cast<int>(std::floor(b.y / 32.0f));
+        if (row < 0 || row >= rows || col < 0 || col >= cols) {
+            b.alive = false;
+            continue;
+        }
+        if (level[row][col].hasRect) {
+            if (level[row][col].isBrick) {
+                breakBrick(row, col);
+            } else if (sound) {
+                sound->playSFX(sound->bump);
+            }
+            b.alive = false;
+            continue;
+        }
+
+        // Enemy collision
+        Rectangle bRect = {b.x - 4.0f, b.y - 3.0f, 10.0f, 6.0f};
+        for (auto& ent : entityList) {
+            if (!ent || ent->alive != AliveState::Alive) continue;
+            if (ent->type != "Mob" || ent->isRedMushroom()) continue;
+            if (CheckCollisionRecs(bRect, ent->rect)) {
+                ent->alive = AliveState::Dead;
+                ent->bouncing = false;
+                if (dashboard) dashboard->points += 100;
+                if (sound) sound->playSFX(sound->kick);
+                b.alive = false;
+                break;
+            }
+        }
+
+        if (b.alive) {
+            int drawX = static_cast<int>(b.x + camera.x);
+            int drawY = static_cast<int>(b.y);
+            // Bright golden tracer + white hot tip
+            DrawRectangle(drawX - 4, drawY - 2, 10, 4, {255, 200, 40, 255});
+            DrawRectangle(b.vx > 0 ? drawX + 4 : drawX - 6, drawY - 1, 4, 2, WHITE);
+        }
+    }
+
+    bullets.erase(
+        std::remove_if(bullets.begin(), bullets.end(), [](const AKBullet& b) { return !b.alive; }),
+        bullets.end()
+    );
+
+    // Update spinning brass shell casings
+    for (auto& c : casings) {
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.35f;
+        c.life -= 1;
+        int drawX = static_cast<int>(c.x + camera.x);
+        int drawY = static_cast<int>(c.y);
+        DrawRectangle(drawX, drawY, 4, 2, {235, 190, 50, 255});
+    }
+    casings.erase(
+        std::remove_if(casings.begin(), casings.end(), [](const ShellCasing& c) { return c.life <= 0; }),
+        casings.end()
+    );
 }

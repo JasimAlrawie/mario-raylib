@@ -4,8 +4,8 @@ class Mario;
 
 class JumpTrait {
 public:
-    float verticalSpeed = -12.0f;
-    float jumpHeight = 120.0f;
+    float verticalSpeed = -14.5f;
+    float jumpHeight = 168.0f;
     Mario* entity = nullptr;
     float initialHeight = 384.0f;
     float deaccelerationHeight = 0.0f;

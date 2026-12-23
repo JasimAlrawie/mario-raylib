@@ -11,6 +11,9 @@ public:
     int coins = 0;
     int ticks = 0;
     int time = 0;
+    bool showAK = false;
+    int akAmmo = 30;
+    bool akReloading = false;
 
     Dashboard(const std::string& filePath, int size);
 
