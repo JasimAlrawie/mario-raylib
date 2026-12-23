@@ -2,16 +2,27 @@
 #include <iostream>
 
 Spritesheet::Spritesheet(const std::string& filename) {
-    if (FileExists(filename.c_str())) {
-        sheet = LoadImage(filename.c_str());
-        if (sheet.data != nullptr) {
-            ImageFormat(&sheet, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
-            loaded = true;
-            return;
+    std::string normalized = filename;
+    if (normalized.rfind("./", 0) == 0) {
+        normalized = normalized.substr(2);
+    }
+
+    const char* candidates[2] = {filename.c_str(), normalized.c_str()};
+    for (const char* path : candidates) {
+        if (FileExists(path)) {
+            sheet = LoadImage(path);
+            if (sheet.data != nullptr) {
+                ImageFormat(&sheet, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+                loaded = true;
+                return;
+            }
         }
     }
+
     std::cerr << "[Warning] Unable to load spritesheet image: " << filename
-              << " (using placeholder graphics)" << std::endl;
+              << " (cwd=" << GetWorkingDirectory()
+              << ", appDir=" << GetApplicationDirectory()
+              << ") - using placeholder graphics" << std::endl;
 }
 
 Spritesheet::~Spritesheet() {
