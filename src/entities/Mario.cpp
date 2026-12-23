@@ -4,6 +4,7 @@
 #include "classes/Pause.hpp"
 #include "classes/Sound.hpp"
 #include <algorithm>
+#include <cmath>
 
 Mario::Mario(float x, float y, Level* level_, Dashboard* dashboard_, SoundManager* sound_,
              RenderTexture2D* screenTarget_, float gravity_)
@@ -50,12 +51,19 @@ void Mario::update() {
     if (invincibilityFrames > 0) {
         invincibilityFrames -= 1;
     }
+
+    input.checkForInput();
     updateTraits();
+    applyGravity();
+    // Clamp terminal velocity to prevent tunneling through 32px tiles
+    if (vel.y > 15.0f) vel.y = 15.0f;
+
     moveMario();
     camera.move();
-    applyGravity();
     checkEntityCollision();
-    input.checkForInput();
+
+    // Draw AFTER movement, collision resolution, and camera update (zero 1-frame jitter!)
+    goTrait.drawEntity();
 }
 
 void Mario::updateTraits() {
@@ -66,6 +74,41 @@ void Mario::updateTraits() {
 void Mario::resetJumpAndBounce() {
     jumpTrait.reset();
     bounceTrait.reset();
+}
+
+void Mario::onHeadHitTile(int row, int col) {
+    // End jump ascent immediately when hitting a ceiling/block
+    inJump = false;
+    obeyGravity = true;
+
+    if (!levelObj) return;
+
+    // 1. Check for interactive Block entity (CoinBox, CoinBrick, RandomBox) at (col, row)
+    float targetX = static_cast<float>(col * 32);
+    float targetY = static_cast<float>(row * 32);
+    for (auto& ent : levelObj->entityList) {
+        if (!ent || ent->type != "Block") continue;
+        if (std::fabs(ent->rect.x - targetX) < 16.0f && std::fabs(ent->rect.y - targetY) < 16.0f) {
+            onCollisionWithBlock(ent.get());
+            return;
+        }
+    }
+
+    // 2. Check for breakable brick tile
+    if (row >= 0 && row < static_cast<int>(levelObj->level.size()) &&
+        col >= 0 && col < static_cast<int>(levelObj->level[row].size())) {
+        const Tile& tile = levelObj->level[row][col];
+        if (tile.isBrick) {
+            if (powerUpState >= 1) {
+                levelObj->breakBrick(row, col);
+            } else {
+                if (sound) sound->playSFX(sound->bump);
+            }
+            return;
+        }
+    }
+
+    if (sound) sound->playSFX(sound->bump);
 }
 
 void Mario::onFallOutOfBounds() {
@@ -81,16 +124,14 @@ void Mario::moveMario() {
 
 void Mario::checkEntityCollision() {
     if (!levelObj) return;
-    // Snapshot size so removing items doesn't invalidate iteration
     auto listCopy = levelObj->entityList;
     for (auto& ent : listCopy) {
         if (!ent || ent->alive == AliveState::Removed) continue;
+        if (ent->type == "Block") continue; // Blocks are triggered strictly by head-hit in onHeadHitTile()
         CollisionState state = entityCollider.check(ent.get());
         if (state.isColliding) {
             if (ent->type == "Item") {
                 onCollisionWithItem(ent);
-            } else if (ent->type == "Block") {
-                onCollisionWithBlock(ent.get());
             } else if (ent->type == "Mob") {
                 onCollisionWithMob(ent.get(), state);
             }
@@ -113,6 +154,8 @@ void Mario::onCollisionWithBlock(EntityBase* block) {
     if (!block) return;
     if (!block->triggered) {
         if (dashboard) dashboard->coins += 1;
+        if (sound) sound->playSFX(sound->bump);
+    } else {
         if (sound) sound->playSFX(sound->bump);
     }
     block->triggered = true;
@@ -181,11 +224,9 @@ void Mario::gameOver() {
     if (restart) return;
     if (sound) sound->playDeath();
 
-    // Iris-out shrinking circle transition matching original Pygame gameOver()
     int cx = static_cast<int>(camera.x + rect.x) + 16;
     int cy = static_cast<int>(rect.y) + 16;
 
-    // Mask texture with alpha hole punched out per frame
     RenderTexture2D mask = LoadRenderTexture(640, 480);
     for (int radius = 500; radius > 20 && !WindowShouldClose(); radius -= 4) {
         if (sound) sound->updateMusic();

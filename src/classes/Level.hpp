@@ -11,6 +11,13 @@ class Dashboard;
 class SoundManager;
 class Camera2DGame;
 
+struct BrickDebris {
+    float x = 0.0f;
+    float y = 0.0f;
+    float vx = 0.0f;
+    float vy = 0.0f;
+};
+
 class Level {
 public:
     Sprites sprites;
@@ -19,12 +26,15 @@ public:
     std::vector<std::vector<Tile>> level;
     int levelLength = 0;
     std::vector<std::shared_ptr<EntityBase>> entityList;
+    std::vector<BrickDebris> brickDebris;
 
     Level(SoundManager* sound_, Dashboard* dashboard_);
 
     void loadLevel(const std::string& levelName);
     void drawLevel(Camera2DGame& camera);
     void updateEntities(Camera2DGame& camera);
+    void updateDebris(Camera2DGame& camera);
+    bool breakBrick(int row, int col);
 
     void addCloudSprite(int x, int y);
     void addPipeSprite(int x, int y, int length = 2);

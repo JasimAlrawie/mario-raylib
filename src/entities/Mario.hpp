@@ -50,6 +50,7 @@ public:
     void update();
     void updateTraits() override;
     void resetJumpAndBounce() override;
+    void onHeadHitTile(int row, int col) override;
     void onFallOutOfBounds() override;
 
     void moveMario();

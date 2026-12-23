@@ -38,34 +38,35 @@ void GoTrait::update() {
             animation.inAir();
         }
     } else {
-        animation.update();
-        if (entity->vel.x >= 0.0f) {
+        if (entity->vel.x > 0.0f) {
             entity->vel.x -= decelVel;
-        } else {
+            if (entity->vel.x < 0.0f) entity->vel.x = 0.0f;
+        } else if (entity->vel.x < 0.0f) {
             entity->vel.x += decelVel;
+            if (entity->vel.x > 0.0f) entity->vel.x = 0.0f;
         }
-        if (static_cast<int>(entity->vel.x) == 0) {
+        if (std::fabs(entity->vel.x) < 0.05f) {
             entity->vel.x = 0.0f;
             if (entity->inAir) {
                 animation.inAir();
             } else {
                 animation.idle();
             }
+        } else if (!entity->inAir) {
+            animation.update();
+        } else {
+            animation.inAir();
         }
-    }
-
-    if ((entity->invincibilityFrames / 2) % 2 == 0) {
-        drawEntity();
     }
 }
 
 void GoTrait::updateAnimation(const Animation& newAnimation) {
     animation = newAnimation;
-    update();
 }
 
 void GoTrait::drawEntity() const {
     if (!entity || animation.image.id == 0) return;
+    if ((entity->invincibilityFrames / 2) % 2 != 0) return;
     Vec2D pos = entity->getPos();
     float w = static_cast<float>(animation.image.width);
     float h = static_cast<float>(animation.image.height);

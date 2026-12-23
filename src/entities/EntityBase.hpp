@@ -34,6 +34,7 @@ public:
     virtual void update(Camera2DGame& /*cam*/) {}
     virtual void updateTraits() {}
     virtual void resetJumpAndBounce() {}
+    virtual void onHeadHitTile(int /*row*/, int /*col*/) {}
     virtual void onFallOutOfBounds();
     virtual bool isKoopa() const { return false; }
     virtual bool isRedMushroom() const { return false; }

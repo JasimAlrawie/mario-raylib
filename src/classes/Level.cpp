@@ -21,9 +21,13 @@ Level::Level(SoundManager* sound_, Dashboard* dashboard_)
 
 void Level::loadLevel(const std::string& levelName) {
     entityList.clear();
+    brickDebris.clear();
     level.clear();
 
     std::string path = "./levels/" + levelName + ".json";
+    if (!FileExists(path.c_str())) {
+        path = "levels/" + levelName + ".json";
+    }
     std::ifstream f(path);
     if (!f.is_open()) {
         std::cerr << "[Error] Could not open level JSON: " << path << std::endl;
@@ -81,7 +85,8 @@ void Level::loadLevel(const std::string& levelName) {
                     level[y][x] = Tile(
                         sprites.get("bricks"),
                         true,
-                        {static_cast<float>(x * 32), static_cast<float>(y * 32), 32.0f, 32.0f}
+                        {static_cast<float>(x * 32), static_cast<float>(y * 32), 32.0f, 32.0f},
+                        true // breakable brick!
                     );
                 }
             }
@@ -162,8 +167,43 @@ void Level::loadLayers(int skyXStart, int skyXEnd, int skyYStart, int skyYEnd,
     }
 }
 
+bool Level::breakBrick(int row, int col) {
+    if (row < 0 || row >= static_cast<int>(level.size())) return false;
+    if (col < 0 || col >= static_cast<int>(level[row].size())) return false;
+    Tile& tile = level[row][col];
+    if (!tile.isBrick) return false;
+
+    float bx = static_cast<float>(col * 32);
+    float by = static_cast<float>(row * 32);
+
+    // Spawn 4 flying brick debris chunks
+    brickDebris.push_back({bx + 4.0f,  by + 4.0f,  -2.2f, -8.5f});
+    brickDebris.push_back({bx + 20.0f, by + 4.0f,   2.2f, -8.5f});
+    brickDebris.push_back({bx + 4.0f,  by + 20.0f, -1.6f, -5.5f});
+    brickDebris.push_back({bx + 20.0f, by + 20.0f,  1.6f, -5.5f});
+
+    tile = Tile(sprites.get("sky"), false, {}, false);
+    if (dashboard) dashboard->points += 50;
+    if (sound) sound->playSFX(sound->brick_bump);
+    return true;
+}
+
+void Level::updateDebris(Camera2DGame& camera) {
+    for (auto& d : brickDebris) {
+        d.x += d.vx;
+        d.y += d.vy;
+        d.vy += 0.55f;
+        DrawRectangle(static_cast<int>(d.x + camera.x), static_cast<int>(d.y), 10, 10, {156, 74, 0, 255});
+        DrawRectangleLines(static_cast<int>(d.x + camera.x), static_cast<int>(d.y), 10, 10, BLACK);
+    }
+    brickDebris.erase(
+        std::remove_if(brickDebris.begin(), brickDebris.end(),
+                       [](const BrickDebris& d) { return d.y > 520.0f; }),
+        brickDebris.end()
+    );
+}
+
 void Level::updateEntities(Camera2DGame& cam) {
-    // Copy size so entities spawned during update (e.g. Mushroom from RandomBox) are safe
     for (size_t i = 0; i < entityList.size(); ++i) {
         if (entityList[i]) {
             entityList[i]->update(cam);
@@ -199,6 +239,7 @@ void Level::drawLevel(Camera2DGame& camera) {
         }
     }
     updateEntities(camera);
+    updateDebris(camera);
 }
 
 void Level::addCloudSprite(int x, int y) {
