@@ -35,7 +35,7 @@ int main() {
             sound.updateMusic();
 
             BeginTextureMode(screenTarget);
-            ClearBackground({92, 148, 252, 255});
+            ClearBackground({99, 173, 255, 255});
             menu.update();
             EndTextureMode();
 
@@ -67,7 +67,7 @@ int main() {
                 EndDrawing();
             } else {
                 BeginTextureMode(screenTarget);
-                ClearBackground({92, 148, 252, 255});
+                ClearBackground({99, 173, 255, 255});
                 level.drawLevel(mario.camera);
                 dashboard.update();
                 mario.update();
