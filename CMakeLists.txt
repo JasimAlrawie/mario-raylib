@@ -5,6 +5,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Match MSVC static CRT (/MT) across both raylib and SuperMarioRaylib
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 include(FetchContent)
 
 # Fetch raylib 5.5
@@ -69,9 +74,7 @@ target_link_libraries(SuperMarioRaylib PRIVATE raylib nlohmann_json::nlohmann_js
 
 if(WIN32)
     target_link_libraries(SuperMarioRaylib PRIVATE winmm gdi32 opengl32)
-    # Hide console window on Release builds if desired (comment out to keep console logs)
     if(MSVC)
-        set_property(TARGET SuperMarioRaylib PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
         target_compile_options(SuperMarioRaylib PRIVATE /W3 /O2 /utf-8)
     endif()
 endif()

@@ -31,8 +31,8 @@ void RandomBox::update(Camera2DGame& cam) {
             if (emptySp) animation.image = emptySp->image;
         }
         if (itemName == "RedMushroom" && level) {
-            level->addRedMushroom(static_cast<int>(rect.y) / 32 - 1,
-                                  static_cast<int>(rect.x) / 32);
+            level->addRedMushroom(static_cast<float>(static_cast<int>(rect.y) / 32 - 1),
+                                  static_cast<float>(static_cast<int>(rect.x) / 32));
             if (sound) sound->playSFX(sound->powerup_appear);
         }
         itemName.clear();
